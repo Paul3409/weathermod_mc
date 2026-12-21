@@ -1,0 +1,33 @@
+package de.realisticweather.meteorology;
+
+import de.realisticweather.config.SimulationConfig;
+
+/** Leitet einen Wetterzustand deterministisch aus den Atmosphaerenwerten ab. */
+public final class WeatherStateCalculator {
+    public WeatherState determine(double temperatureCelsius, double humidityPercent,
+                                  double pressureHpa, double precipitationIntensity,
+                                  SimulationConfig config) {
+        if (!Double.isFinite(temperatureCelsius) || !Double.isFinite(humidityPercent)
+                || humidityPercent < 0 || humidityPercent > 100
+                || !Double.isFinite(pressureHpa) || pressureHpa < 800 || pressureHpa > 1_200
+                || !Double.isFinite(precipitationIntensity) || precipitationIntensity < 0
+                || config == null) {
+            throw new IllegalArgumentException("Ungueltige Wetterdaten.");
+        }
+        if (precipitationIntensity > 0.75 && humidityPercent >= config.rainHumidityThresholdPercent()) {
+            return temperatureCelsius <= config.snowTemperatureThresholdCelsius()
+                    ? WeatherState.SNOW : WeatherState.HEAVY_RAIN;
+        }
+        if (precipitationIntensity > 0.15 && humidityPercent >= config.rainHumidityThresholdPercent()) {
+            return temperatureCelsius <= config.snowTemperatureThresholdCelsius()
+                    ? WeatherState.SNOW : WeatherState.RAIN;
+        }
+        if (humidityPercent >= config.heavyRainHumidityThresholdPercent() - 3.0
+                && pressureHpa < 995.0 && temperatureCelsius > 8.0) {
+            return WeatherState.THUNDERSTORM;
+        }
+        if (humidityPercent >= 88.0) return WeatherState.OVERCAST;
+        if (humidityPercent >= 68.0) return WeatherState.CLOUDY;
+        return WeatherState.CLEAR;
+    }
+}
