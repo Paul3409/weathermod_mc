@@ -15,7 +15,7 @@ class WeatherStateClassifierTest {
 
     @Test
     void improvementWaitsUntilMinimumHoldTime() {
-        assertEquals(WeatherState.HEAVY_RAIN,
+        assertEquals(WeatherState.THUNDERSTORM,
                 WeatherStateClassifier.applyHysteresis(
                         WeatherState.THUNDERSTORM, WeatherState.RAIN, 19, 20));
         assertEquals(WeatherState.RAIN,
