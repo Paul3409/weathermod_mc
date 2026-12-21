@@ -1,0 +1,48 @@
+name: Build
+
+# Automatisch bei Push und Pull Requests, zusaetzlich manuell ueber "Run workflow" startbar.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: JDK 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Installiert und nutzt Gradle 8.10.2 direkt (ueber die offizielle Gradle-Action),
+      # unabhaengig davon, ob im Repository ein vollstaendiger Gradle-Wrapper
+      # (inkl. gradle-wrapper.jar) vorhanden ist. Bis dahin wird die exakte Version erzwungen.
+      - name: Gradle 8.10.2 einrichten
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Clean Build inkl. Tests
+        run: gradle clean build --stacktrace --info
+
+      - name: Testergebnisse hochladen (auch bei Fehlschlag)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/reports/tests/test/
+          if-no-files-found: ignore
+
+      - name: Mod-JAR als Artifact hochladen
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realisticweather-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
