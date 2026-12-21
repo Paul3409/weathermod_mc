@@ -21,6 +21,9 @@ public record AtmosphericConditions(
         requireRange("windSpeedMetersPerSecond", windSpeedMetersPerSecond, 0.0, 150.0);
         requireRange("windDirectionDegrees", windDirectionDegrees, 0.0, 360.0);
         requireRange("windGustMetersPerSecond", windGustMetersPerSecond, 0.0, 200.0);
+        if (windDirectionDegrees == 360.0) {
+            throw new IllegalArgumentException("windDirectionDegrees muss in [0, 360) liegen.");
+        }
         if (weatherState == null || pressureSystemType == null) {
             throw new IllegalArgumentException("Wetter- und Drucksystemzustand duerfen nicht null sein.");
         }
